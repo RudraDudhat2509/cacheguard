@@ -1,6 +1,7 @@
 import numpy as np
 
 from cacheguard.decision import classify
+from cacheguard.telemetry import record_decision
 
 
 class SafetyCache:
@@ -13,15 +14,17 @@ class SafetyCache:
       - miss     (sim < low):              call the LLM, store the result.
     """
 
-    def __init__(self, embedder, store, judge, llm_fn, high: float = 0.93, low: float = 0.80):
+    def __init__(self, embedder, store, judge, llm_fn, high: float = 0.93,
+                 low: float = 0.80, emit_telemetry: bool = True):
         self.embedder = embedder
         self.store = store
         self.judge = judge
         self.llm_fn = llm_fn
         self.high = high
         self.low = low
+        self.emit_telemetry = emit_telemetry
 
-    def ask(self, query: str) -> dict:
+    def _decide(self, query: str) -> dict:
         vec = np.asarray(self.embedder.encode([query])[0])
         match = self.store.best_match(vec)
         similarity = match[0] if match else 0.0
@@ -45,3 +48,8 @@ class SafetyCache:
         self.store.add(vec, answer, query)
         return {"answer": answer, "decision": "miss",
                 "similarity": similarity, "llm_called": True}
+
+    def ask(self, query: str) -> dict:
+        result = self._decide(query)
+        record_decision(result, enabled=self.emit_telemetry)
+        return result

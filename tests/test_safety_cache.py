@@ -27,7 +27,8 @@ def make(table, judge_verdict=True):
         calls["n"] += 1
         return f"LLM:{q}"
 
-    sc = SafetyCache(FakeEmbedder(table), CacheStore(), FakeJudge(judge_verdict), llm_fn)
+    sc = SafetyCache(FakeEmbedder(table), CacheStore(), FakeJudge(judge_verdict),
+                     llm_fn, emit_telemetry=False)
     return sc, calls
 
 
