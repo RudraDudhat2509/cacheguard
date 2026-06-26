@@ -1,7 +1,31 @@
+import hashlib
+import os
+
 import numpy as np
 
 
-def run_benchmark(rows, embedder, thresholds: list[float]) -> list[dict]:
+def _encode_cached(embedder, texts, cache_dir):
+    """Embed `texts`, reusing a saved .npy if we've embedded them before.
+
+    Embeddings are deterministic for a given model, so caching to disk turns
+    repeat runs (every threshold sweep / base-rate experiment) from ~30s into
+    <1s. This is the real speedup -- not multiprocessing, which only contends
+    for the same CPU cores torch already saturates.
+    """
+    if cache_dir is None:
+        return np.asarray(embedder.encode(texts), dtype=float)
+    os.makedirs(cache_dir, exist_ok=True)
+    model_name = getattr(embedder, "model_name", "unknown").replace("/", "_")
+    digest = hashlib.sha1("\n".join(texts).encode("utf-8")).hexdigest()[:16]
+    path = os.path.join(cache_dir, f"{model_name}_{digest}.npy")
+    if os.path.exists(path):
+        return np.load(path)
+    vecs = np.asarray(embedder.encode(texts), dtype=float)
+    np.save(path, vecs)
+    return vecs
+
+
+def run_benchmark(rows, embedder, thresholds: list[float], cache_dir: str | None = None) -> list[dict]:
     """Measure false-hit rate vs hit-rate across thresholds on labeled pairs.
 
     For each pair, a "cache hit" happens when cosine similarity >= threshold.
@@ -16,8 +40,8 @@ def run_benchmark(rows, embedder, thresholds: list[float]) -> list[dict]:
     q2s = [r[1] for r in rows]
     dups = [bool(r[2]) for r in rows]
 
-    v1 = np.asarray(embedder.encode(q1s), dtype=float)
-    v2 = np.asarray(embedder.encode(q2s), dtype=float)
+    v1 = _encode_cached(embedder, q1s, cache_dir)
+    v2 = _encode_cached(embedder, q2s, cache_dir)
 
     num = np.sum(v1 * v2, axis=1)
     den = np.linalg.norm(v1, axis=1) * np.linalg.norm(v2, axis=1) + 1e-12

@@ -60,3 +60,29 @@ def test_adjusted_false_hit_rate_matches_realistic_prior():
 
 def test_adjusted_false_hit_rate_no_traffic_is_zero():
     assert adjusted_false_hit_rate(fpr=0.0, recall_tpr=0.0, dup_base_rate=0.7) == 0.0
+
+
+class CountingEmbedder:
+    model_name = "fake-model"
+
+    def __init__(self, table):
+        self.table = table
+        self.calls = 0
+
+    def encode(self, texts):
+        self.calls += 1
+        return np.array([self.table[t] for t in texts])
+
+
+def test_embedding_cache_avoids_recompute(tmp_path):
+    table = {"a1": [1.0, 0.0], "a2": [1.0, 0.0], "b1": [1.0, 0.0], "b2": [0.0, 1.0]}
+    rows = [("a1", "a2", True), ("b1", "b2", False)]
+    cache_dir = str(tmp_path / "emb")
+
+    emb1 = CountingEmbedder(table)
+    run_benchmark(rows, emb1, thresholds=[0.9], cache_dir=cache_dir)
+    assert emb1.calls == 2  # one encode for q1s, one for q2s (cold cache)
+
+    emb2 = CountingEmbedder(table)
+    run_benchmark(rows, emb2, thresholds=[0.9], cache_dir=cache_dir)
+    assert emb2.calls == 0  # warm cache -> no encode calls at all

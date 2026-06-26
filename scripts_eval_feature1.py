@@ -9,7 +9,7 @@ rows = load_qqp(limit=5000)
 emb = Embedder()
 t2 = time.time()
 thresholds = [round(0.70 + 0.02 * i, 2) for i in range(13)]
-res = run_benchmark(rows, emb, thresholds)
+res = run_benchmark(rows, emb, thresholds, cache_dir=".emb_cache")
 dt = time.time() - t2
 print(f"benchmark ran in {dt:.1f}s on CPU on {len(rows)} pairs")
 
