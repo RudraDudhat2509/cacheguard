@@ -1,0 +1,24 @@
+[project]
+name = "cacheguard"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "sentence-transformers>=3.0",
+    "numpy>=1.26",
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
+    "groq>=0.9",
+    "opentelemetry-sdk>=1.25",
+    "datasets>=2.20",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["cacheguard*"]
