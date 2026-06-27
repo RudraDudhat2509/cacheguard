@@ -1,6 +1,6 @@
 # CacheGuard
 
-**A drop-in safety layer that stops semantic caches from silently returning wrong answers — with the first independent, open benchmark of semantic-cache false-hit rates.**
+**A drop-in safety layer that stops semantic caches from silently returning wrong answers, with the first independent, open benchmark of semantic-cache false-hit rates.**
 
 Free and local. Plugs into LiteLLM. Emits OpenTelemetry.
 
@@ -15,7 +15,7 @@ The trap: *close in embedding space is not the same as needing the same answer.*
 > "What's the refund policy for **Europe**?"
 > "What's the refund policy for the **US**?"
 
-These sit at ~0.92 similarity and need **different** answers. A naive cache serves the Europe answer to the US question — no error, no warning, just a confidently wrong reply. Every vendor tells you to "keep your threshold above 0.85" with no data behind that number.
+These sit at ~0.92 similarity and need **different** answers. A naive cache serves the Europe answer to the US question, no error, no warning, just a confidently wrong reply. Every vendor tells you to "keep your threshold above 0.85" with no data behind that number.
 
 So we measured it.
 
@@ -25,11 +25,11 @@ So we measured it.
 
 Measured on 5,000 [Quora Question Pairs](https://huggingface.co/datasets/sentence-transformers/quora-duplicates) (human-labeled), MiniLM embeddings:
 
-- The orange line is the **realistic** false-hit rate. At the "use 0.85" threshold vendors recommend, it sits at **~9–10%** — about **1 in 10 reused answers is wrong**.
+- The orange line is the **realistic** false-hit rate. At the "use 0.85" threshold vendors recommend, it sits at **~9-10%**, about **1 in 10 reused answers is wrong**.
 - That figure independently matches **AWS's own published number** (~9% wrong at threshold 0.75 in [their ElastiCache docs](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-benchmarks.html)).
-- We report it three honest ways: the QQP worst case (red), a base-rate-independent FPR/recall, and the realistic-traffic projection (orange) — so the number is defensible, not marketing.
+- We report it three honest ways: the QQP worst case (red), a base-rate-independent FPR/recall, and the realistic-traffic projection (orange), so the number is defensible, not marketing.
 
-## Your embedding model changes the risk — for free
+## Your embedding model changes the risk, for free
 
 At equal cache hit rate, the embedding model you pick materially changes how many wrong answers you serve:
 
@@ -48,7 +48,7 @@ Three zones, decided by the similarity score:
 
 - **Clearly the same** (≥ 0.93) → reuse the cached answer. Fast, free.
 - **Clearly different** (< 0.80) → call the model, cache the result.
-- **The gray zone** (0.80–0.93) → the score can't be trusted here, so a free LLM judge reads both questions and decides whether reuse is safe.
+- **The gray zone** (0.80 to 0.93) → the score can't be trusted here, so a free LLM judge reads both questions and decides whether reuse is safe.
 
 The judge runs **only** in the narrow gray zone, so the common cases stay fast and the safety check is paid only on the risky minority.
 
@@ -65,7 +65,7 @@ On real gray-zone traffic, with a completely free judge (Groq `llama-3.3-70b`, o
 
 - Local embedding: **~17 ms** per query
 - Judge call (free 70B): **356 ms p50 / 794 ms p95**
-- Cache hits and misses **skip the judge entirely** — only gray-zone queries pay it.
+- Cache hits and misses **skip the judge entirely**, only gray-zone queries pay it.
 
 ## Quickstart
 
@@ -111,7 +111,7 @@ Embeddings are cached to disk on first run, so re-runs are sub-second.
 
 ## How this was validated
 
-Every feature had to clear a **measurable gate** — a number it had to hit to count as done — not just "the tests pass." The benchmark rests on **human labels** (Quora Question Pairs), so the core measurement never depends on the LLM judge.
+Every feature had to clear a **measurable gate**, a number it had to hit to count as done, not just "the tests pass." The benchmark rests on **human labels** (Quora Question Pairs), so the core measurement never depends on the LLM judge.
 
 | Stage | What was measured | Gate | Result |
 |---|---|---|---|
@@ -125,20 +125,20 @@ Every feature had to clear a **measurable gate** — a number it had to hit to c
 
 The gray-zone judge was the hardest part, and the full process is in the commit history:
 
-1. A small free model (8B) scored **64%** on the hardest slice — barely better than a coin flip.
+1. A small free model (8B) scored **64%** on the hardest slice, barely better than a coin flip.
 2. A 70B free model + few-shot prompting reached **74%**.
-3. A more aggressive prompt *regressed to 56%* by over-blocking — a useful failure showing prompt tuning alone wasn't the lever.
-4. An **8-configuration sweep** (2 models × 4 prompt styles, on a fixed sample) proved the ceiling is **~71–74%**. It's the adversarial task plus ~10% label noise in the data — not a tuning gap.
+3. A more aggressive prompt *regressed to 56%* by over-blocking, a useful failure showing prompt tuning alone wasn't the lever.
+4. An **8-configuration sweep** (2 models x 4 prompt styles, on a fixed sample) proved the ceiling is **~71-74%**. It's the adversarial task plus ~10% label noise in the data, not a tuning gap.
 5. That surfaced the real insight: **accuracy is the wrong objective for a safety tool.** A false *block* just regenerates an answer (small cost); a false *reuse* serves a wrong answer. So the judge was locked to the config that catches the most traps, not the one with the highest raw accuracy.
-6. Finally, the judge was validated on the metric that actually matters — **end-to-end false-hit reduction** — producing the 61% / 87% result above (measured, n=40 per label).
+6. Finally, the judge was validated on the metric that actually matters, **end-to-end false-hit reduction**, producing the 61% / 87% result above (measured, n=40 per label).
 
-No number here was reverse-engineered to look good. Where a target turned out to be the wrong one (isolated judge accuracy), it was replaced — transparently — with the metric a real user would care about. Each stage has its own reproducible script (`scripts_eval_*.py`, `scripts_tune_judge.py`).
+No number here was reverse-engineered to look good. Where a target turned out to be the wrong one (isolated judge accuracy), it was replaced, transparently, with the metric a real user would care about. Each stage has its own reproducible script (`scripts_eval_*.py`, `scripts_tune_judge.py`).
 
-## When this is — and isn't — worth it
+## When this is, and isn't, worth it
 
 CacheGuard is a **safety** layer, not a cost optimizer. The gray-zone judge adds a bounded overhead (a gray-zone "block" costs the judge call *plus* the model call you avoided), so:
 
-- **Worth it** for correctness-sensitive apps — refunds, support, healthcare, legal, finance — where one confidently wrong answer costs far more than a sub-second check.
+- **Worth it** for correctness-sensitive apps, like refunds, support, healthcare, legal, and finance, where one confidently wrong answer costs far more than a sub-second check.
 - **Not worth it** for casual chatbots where a slightly-off cached answer is harmless. There, a plain semantic cache is fine.
 
 Knowing the difference is the point.
