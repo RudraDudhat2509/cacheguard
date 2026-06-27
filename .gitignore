@@ -11,3 +11,4 @@ dist/
 .answers_cache.json
 !assets/
 !assets/*.png
+*.log
