@@ -1,0 +1,34 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 6430.20it/s]
+[1mBertModel LOAD REPORT[0m from: sentence-transformers/all-MiniLM-L6-v2
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+[3mNotes:
+- UNEXPECTED[3m	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+sample: 24 danger-band pairs (12 dup + 12 non-dup)
+cached answers ready
+skip gemma2-9b-it: Error code: 400 - {'error': {'message': 'The model
+live models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']
+  llama-3.3-70b-versatile/minimal: acc=0.67 reuse=11/12 block=5/12 (n=24)
+  llama-3.3-70b-versatile/fewshot: acc=0.71 reuse=10/12 block=7/12 (n=24)
+  llama-3.3-70b-versatile/cot: acc=0.71 reuse=9/12 block=8/12 (n=24)
+  llama-3.3-70b-versatile/qequiv: acc=0.62 reuse=8/12 block=7/12 (n=24)
+  llama-3.1-8b-instant/minimal: acc=0.54 reuse=12/12 block=1/12 (n=24)
+  llama-3.1-8b-instant/fewshot: acc=0.58 reuse=10/12 block=4/12 (n=24)
+  llama-3.1-8b-instant/cot: acc=0.54 reuse=8/12 block=5/12 (n=24)
+  llama-3.1-8b-instant/qequiv: acc=0.50 reuse=10/12 block=2/12 (n=24)
+
+=== JUDGE CONFIG LEADERBOARD ===
+config                         acc  reuse  block
+llama-3.3/fewshot              71%    83%    58%
+llama-3.3/cot                  71%    75%    67%
+llama-3.3/minimal              67%    92%    42%
+llama-3.3/qequiv               62%    67%    58%
+llama-3.1/fewshot              58%    83%    33%
+llama-3.1/minimal              54%   100%     8%
+llama-3.1/cot                  54%    67%    42%
+llama-3.1/qequiv               50%    83%    17%
+
+BEST: llama-3.3/fewshot @ 71%  (target >= 80%)
