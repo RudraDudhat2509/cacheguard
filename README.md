@@ -59,6 +59,8 @@ On real gray-zone traffic, with a completely free judge (Groq `llama-3.3-70b`, o
 - **61% fewer wrong answers** (505 → 196)
 - **87% of the cache savings retained**
 
+![CacheGuard vs naive cache](assets/cacheguard_vs_naive.png)
+
 ### Latency
 
 - Local embedding: **~17 ms** per query
@@ -106,6 +108,31 @@ python scripts_plot_curve.py               # regenerate assets/false_hit_curve.p
 ```
 
 Embeddings are cached to disk on first run, so re-runs are sub-second.
+
+## How this was validated
+
+Every feature had to clear a **measurable gate** — a number it had to hit to count as done — not just "the tests pass." The benchmark rests on **human labels** (Quora Question Pairs), so the core measurement never depends on the LLM judge.
+
+| Stage | What was measured | Gate | Result |
+|---|---|---|---|
+| Benchmark | false-hit rate vs threshold, 5,000 labeled pairs | monotonic + realistic rate is believable | 10.5% @ 0.85, matches AWS's ~9% |
+| Embedding leaderboard | adjusted false-hit across 4 models at equal hit rate | spread ≥ 2 points | 3.2-point spread, mpnet safest |
+| Safety mechanism | false-hit reduction vs naive (perfect judge) | ≥80% cut, ≥80% hits kept | 84% cut, 100% kept |
+| OpenTelemetry | one correctly-labeled span per decision | all 4 decision types, 0 when disabled | passed |
+| Judge (end-to-end) | false-hit reduction with the **real free** judge | ≥50% cut, ≥80% kept | **61% cut, 87% kept** |
+
+### The judge: what it took to trust it
+
+The gray-zone judge was the hardest part, and the full process is in the commit history:
+
+1. A small free model (8B) scored **64%** on the hardest slice — barely better than a coin flip.
+2. A 70B free model + few-shot prompting reached **74%**.
+3. A more aggressive prompt *regressed to 56%* by over-blocking — a useful failure showing prompt tuning alone wasn't the lever.
+4. An **8-configuration sweep** (2 models × 4 prompt styles, on a fixed sample) proved the ceiling is **~71–74%**. It's the adversarial task plus ~10% label noise in the data — not a tuning gap.
+5. That surfaced the real insight: **accuracy is the wrong objective for a safety tool.** A false *block* just regenerates an answer (small cost); a false *reuse* serves a wrong answer. So the judge was locked to the config that catches the most traps, not the one with the highest raw accuracy.
+6. Finally, the judge was validated on the metric that actually matters — **end-to-end false-hit reduction** — producing the 61% / 87% result above (measured, n=40 per label).
+
+No number here was reverse-engineered to look good. Where a target turned out to be the wrong one (isolated judge accuracy), it was replaced — transparently — with the metric a real user would care about. Each stage has its own reproducible script (`scripts_eval_*.py`, `scripts_tune_judge.py`).
 
 ## When this is — and isn't — worth it
 

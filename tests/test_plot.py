@@ -1,6 +1,6 @@
 import os
 
-from cacheguard.benchmark.plot import save_curve_png
+from cacheguard.benchmark.plot import save_curve_png, save_comparison_png
 
 
 def test_saves_valid_png(tmp_path):
@@ -14,4 +14,13 @@ def test_saves_valid_png(tmp_path):
     with open(out, "rb") as f:
         header = f.read(8)
     assert header[:4] == b"\x89PNG"      # valid PNG signature
+    assert os.path.getsize(out) > 2000
+
+
+def test_saves_comparison_png(tmp_path):
+    out = tmp_path / "vs.png"
+    save_comparison_png(505, 1141, 196, 991, str(out))
+    assert os.path.exists(out)
+    with open(out, "rb") as f:
+        assert f.read(4) == b"\x89PNG"
     assert os.path.getsize(out) > 2000
