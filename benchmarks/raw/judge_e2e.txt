@@ -1,0 +1,30 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4932.00it/s]
+[1mBertModel LOAD REPORT[0m from: sentence-transformers/all-MiniLM-L6-v2
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+[3mNotes:
+- UNEXPECTED[3m	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+structure: high false/ok 109/588 | band dup/non 861/535 | naive@0.80 false/ok 644/1449
+answers ready
+  [groq openai/gpt-oss-120b (free)] ABORT: 75/20 calls errored, results would be meaningless
+  [openai gpt-4o-mini] 25/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 50/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 75/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 100/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 125/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 150/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 175/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 200/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 225/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 250/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 275/300 judged, api errors so far 0
+  [openai gpt-4o-mini] 300/300 judged, api errors so far 0
+
+[openai gpt-4o-mini] judge errors (counted as 'block'): 0/300
+  measured: reuses 47.3% of true dups (0.39509757671394596, 0.5529008840404923), blocks 84.7% of look-alikes (0.7804188029480452, 0.8956012072442565) (n=150 each)
+  naive cache@0.80: 644 wrong / 1449 correct.  with cacheguard: 191 wrong / 996 correct
+  wrong-answer reduction 70.3% [65.4%,74.8%]   savings retained 68.7% [64.0%,73.5%]
+  judge call latency ms p50 1071 p95 1870 (n=300, includes network)
